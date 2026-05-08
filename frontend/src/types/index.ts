@@ -44,3 +44,68 @@ export interface ApiResponse<T> {
 export interface TaskCreate {
   name: string;
 }
+
+// 审计日志类型
+export interface AuditLog {
+  id: number;
+  userId?: number;
+  username?: string;
+  operationType: string;
+  resourceType: string;
+  resourceId?: string;
+  resourceName?: string;
+  details?: string;
+  ipAddress?: string;
+  userAgent?: string;
+  status: string;
+  logLevel: 'info' | 'warning' | 'error' | 'critical';
+  isSensitive: boolean;
+  createdAt: string;
+  isArchived: boolean;
+  archivedAt?: string;
+}
+
+// 告警日志类型
+export interface AlertLog {
+  id: number;
+  username?: string;
+  operationType: string;
+  resourceType: string;
+  resourceName?: string;
+  logLevel: 'info' | 'warning' | 'error' | 'critical';
+  details?: string;
+  createdAt: string;
+}
+
+// 日志统计类型
+export interface LogStatistics {
+  totalLogs: number;
+  todayLogs: number;
+  sensitiveLogs: number;
+  errorLogs: number;
+  archivedLogs: number;
+}
+
+// 分页响应类型
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+// 日志筛选条件
+export interface AuditLogFilter {
+  username?: string;
+  operationType?: string;
+  resourceType?: string;
+  resourceId?: string;
+  status?: string;
+  logLevel?: string;
+  isSensitive?: boolean;
+  isArchived?: boolean;
+  startDate?: string;
+  endDate?: string;
+  keyword?: string;
+}
