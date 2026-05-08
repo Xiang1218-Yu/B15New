@@ -15,6 +15,7 @@ const Sidebar = ({ isMobileOpen, onMobileClose }: SidebarProps) => {
   const menuItems = [
     { key: '/cards', label: '卡片列表', icon: '📋' },
     { key: '/statistics', label: '数据统计', icon: '📊' },
+    { key: '/audit-logs', label: '审计日志', icon: '📝' },
     { key: '/settings', label: '系统设置', icon: '⚙️' },
   ];
 

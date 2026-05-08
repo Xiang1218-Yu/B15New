@@ -1,11 +1,12 @@
 """
 服务相关 API 路由
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas import ServiceResponse, ApiResponse
 from app.services.service_service import ServiceService
+from app.services.audit_decorator import auditLog
 from typing import List
 from app.auth import get_current_active_user
 
@@ -23,7 +24,11 @@ def get_service_service(
 
 
 @router.get("", response_model=ApiResponse[List[ServiceResponse]])
-async def get_services(service: ServiceService = Depends(get_service_service)):
+@auditLog(action="read", resourceType="service", descriptionTemplate="用户 {username} 查看了服务列表")
+async def get_services(
+    request: Request,
+    service: ServiceService = Depends(get_service_service),
+):
     """
     获取服务列表
     """
@@ -32,9 +37,12 @@ async def get_services(service: ServiceService = Depends(get_service_service)):
 
 
 @router.post("/{service_id}/activate", response_model=ApiResponse[dict])
+@auditLog(action="update", resourceType="service", descriptionTemplate="用户 {username} 开通了服务 {resourceId}")
 async def activate_service(
     service_id: int,
-    service: ServiceService = Depends(get_service_service)
+    request: Request,
+    service: ServiceService = Depends(get_service_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     开通服务
@@ -46,9 +54,12 @@ async def activate_service(
 
 
 @router.post("/{service_id}/deactivate", response_model=ApiResponse[dict])
+@auditLog(action="deactivate", resourceType="service", descriptionTemplate="用户 {username} 取消开通了服务 {resourceId}")
 async def deactivate_service(
     service_id: int,
-    service: ServiceService = Depends(get_service_service)
+    request: Request,
+    service: ServiceService = Depends(get_service_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     取消开通
@@ -60,9 +71,12 @@ async def deactivate_service(
 
 
 @router.post("/{service_id}/renew", response_model=ApiResponse[dict])
+@auditLog(action="update", resourceType="service", descriptionTemplate="用户 {username} 续约了服务 {resourceId}")
 async def renew_service(
     service_id: int,
-    service: ServiceService = Depends(get_service_service)
+    request: Request,
+    service: ServiceService = Depends(get_service_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     续约服务

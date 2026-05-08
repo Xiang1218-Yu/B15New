@@ -1,11 +1,12 @@
 """
 任务相关 API 路由
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas import TaskCreate, TaskResponse, ApiResponse
 from app.services.task_service import TaskService
+from app.services.audit_decorator import auditLog
 from typing import List
 from app.auth import get_current_active_user
 
@@ -23,7 +24,11 @@ def get_task_service(
 
 
 @router.get("", response_model=ApiResponse[List[TaskResponse]])
-async def get_tasks(service: TaskService = Depends(get_task_service)):
+@auditLog(action="read", resourceType="task", descriptionTemplate="用户 {username} 查看了任务列表")
+async def get_tasks(
+    request: Request,
+    service: TaskService = Depends(get_task_service),
+):
     """
     获取任务列表
     """
@@ -32,9 +37,12 @@ async def get_tasks(service: TaskService = Depends(get_task_service)):
 
 
 @router.post("", response_model=ApiResponse[TaskResponse])
+@auditLog(action="create", resourceType="task", descriptionTemplate="用户 {username} 创建了新任务")
 async def create_task(
     task_data: TaskCreate,
-    service: TaskService = Depends(get_task_service)
+    request: Request,
+    service: TaskService = Depends(get_task_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     创建任务
@@ -44,9 +52,12 @@ async def create_task(
 
 
 @router.delete("/{task_id}", response_model=ApiResponse[dict])
+@auditLog(action="delete", resourceType="task", descriptionTemplate="用户 {username} 删除了任务 {resourceId}")
 async def delete_task(
     task_id: int,
-    service: TaskService = Depends(get_task_service)
+    request: Request,
+    service: TaskService = Depends(get_task_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     删除任务
@@ -58,9 +69,12 @@ async def delete_task(
 
 
 @router.post("/{task_id}/inspect", response_model=ApiResponse[dict])
+@auditLog(action="update", resourceType="task", descriptionTemplate="用户 {username} 对任务 {resourceId} 执行了质检")
 async def inspect_task(
     task_id: int,
-    service: TaskService = Depends(get_task_service)
+    request: Request,
+    service: TaskService = Depends(get_task_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     执行质检

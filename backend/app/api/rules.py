@@ -1,11 +1,12 @@
 """
 规则相关 API 路由
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas import RuleResponse, ApiResponse
 from app.services.rule_service import RuleService
+from app.services.audit_decorator import auditLog
 from typing import List
 from app.auth import get_current_active_user
 
@@ -23,7 +24,11 @@ def get_rule_service(
 
 
 @router.get("", response_model=ApiResponse[List[RuleResponse]])
-async def get_rules(service: RuleService = Depends(get_rule_service)):
+@auditLog(action="read", resourceType="rule", descriptionTemplate="用户 {username} 查看了规则列表")
+async def get_rules(
+    request: Request,
+    service: RuleService = Depends(get_rule_service),
+):
     """
     获取规则列表
     """
@@ -32,9 +37,12 @@ async def get_rules(service: RuleService = Depends(get_rule_service)):
 
 
 @router.put("/{rule_id}/toggle", response_model=ApiResponse[dict])
+@auditLog(action="update", resourceType="rule", descriptionTemplate="用户 {username} 切换了规则 {resourceId} 的状态")
 async def toggle_rule(
     rule_id: int,
-    service: RuleService = Depends(get_rule_service)
+    request: Request,
+    service: RuleService = Depends(get_rule_service),
+    current_user = Depends(get_current_active_user),
 ):
     """
     切换规则状态
