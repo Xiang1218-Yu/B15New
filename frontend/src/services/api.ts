@@ -2,7 +2,7 @@
  * API 请求封装
  */
 import axios from 'axios';
-import type { ApiResponse, Task, Service, Rule, TaskCreate } from '../types';
+import type { ApiResponse, Task, Service, Rule, TaskCreate, AuditLog, AuditLogQuery, AuditLogPageResult, SensitiveAlert } from '../types';
 
 // 创建 Axios 实例
 const api = axios.create({
@@ -95,5 +95,38 @@ export const ruleApi = {
   // 切换规则状态
   toggleRule: async (id: number): Promise<void> => {
     await api.put<ApiResponse<void>>(`/api/rules/${id}/toggle`);
+  },
+};
+
+// 审计日志相关 API
+export const auditLogApi = {
+  // 高级搜索与筛选审计日志
+  queryLogs: async (query: AuditLogQuery): Promise<AuditLogPageResult> => {
+    const response = await api.post<ApiResponse<AuditLogPageResult>>('/api/audit-logs/query', query);
+    return response.data.data!;
+  },
+
+  // 获取敏感操作告警列表
+  getSensitiveAlerts: async (): Promise<SensitiveAlert[]> => {
+    const response = await api.get<ApiResponse<SensitiveAlert[]>>('/api/audit-logs/alerts');
+    return response.data.data || [];
+  },
+
+  // 归档指定日期之前的日志
+  archiveLogs: async (beforeDate: string): Promise<number> => {
+    const response = await api.post<ApiResponse<{ archivedCount: number }>>('/api/audit-logs/archive', { beforeDate });
+    return response.data.data?.archivedCount || 0;
+  },
+
+  // 清理指定日期之前的已归档日志
+  cleanupLogs: async (beforeDate: string): Promise<number> => {
+    const response = await api.post<ApiResponse<{ cleanedCount: number }>>('/api/audit-logs/cleanup', { beforeDate });
+    return response.data.data?.cleanedCount || 0;
+  },
+
+  // 导出审计日志
+  exportLogs: async (): Promise<AuditLog[]> => {
+    const response = await api.get<ApiResponse<AuditLog[]>>('/api/audit-logs/export');
+    return response.data.data || [];
   },
 };

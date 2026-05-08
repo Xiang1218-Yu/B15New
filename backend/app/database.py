@@ -49,7 +49,7 @@ def init_db():
     """
     初始化数据库，创建所有表
     """
-    from app.models import Task, Service, Rule, User
+    from app.models import Task, Service, Rule, User, AuditLog
     Base.metadata.create_all(bind=engine)
 
 
@@ -57,7 +57,7 @@ def init_test_data():
     """
     初始化测试数据
     """
-    from app.models import Task, Service, Rule, User
+    from app.models import Task, Service, Rule, User, AuditLog
     from app.auth import get_password_hash
     from datetime import datetime, timedelta
     
@@ -152,11 +152,12 @@ def init_test_data():
             admin_user = User(
                 username="admin",
                 hashed_password=get_password_hash("password123"),
-                is_active=True
+                is_active=True,
+                role="admin"
             )
             db.add(admin_user)
             db.commit()
-            print("管理员账号初始化成功: admin / password123")
+            print("管理员账号初始化成功: admin / password123 (角色: admin)")
         else:
             print("管理员账号已存在，跳过初始化")
             

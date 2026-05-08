@@ -4,7 +4,8 @@ FastAPI 应用入口
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import init_db, init_test_data
-from app.api import tasks, services, rules
+from app.api import tasks, services, rules, audit_logs
+from app.services.audit_scheduler import startScheduler, shutdownScheduler
 
 # 创建 FastAPI 应用实例
 app = FastAPI(
@@ -26,6 +27,7 @@ app.add_middleware(
 app.include_router(tasks.router)
 app.include_router(services.router)
 app.include_router(rules.router)
+app.include_router(audit_logs.router)
 from app.api import auth
 app.include_router(auth.router, tags=["认证"])
 
@@ -39,7 +41,18 @@ async def startup_event():
     init_db()
     # 初始化测试数据
     init_test_data()
+    # 启动审计日志定时任务（自动归档与清理）
+    startScheduler()
     print("数据库初始化完成")
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """
+    应用关闭时的清理操作
+    """
+    # 停止审计日志定时任务
+    shutdownScheduler()
 
 
 @app.get("/")

@@ -33,6 +33,57 @@ export interface Rule {
   updated_at?: string;
 }
 
+// 审计日志类型
+export interface AuditLog {
+  id: number;
+  username: string;
+  action: string;
+  resourceType: string;
+  resourceId?: number | null;
+  description: string;
+  ipAddress?: string | null;
+  isSensitive: boolean;
+  alertLevel: string;
+  isArchived: boolean;
+  archivedAt?: string | null;
+  createdAt?: string | null;
+}
+
+// 敏感操作告警类型
+export interface SensitiveAlert {
+  id: number;
+  username: string;
+  action: string;
+  resourceType: string;
+  resourceId?: number | null;
+  description: string;
+  alertLevel: string;
+  createdAt?: string | null;
+}
+
+// 审计日志查询参数
+export interface AuditLogQuery {
+  keyword?: string;
+  action?: string;
+  resourceType?: string;
+  username?: string;
+  isSensitive?: boolean;
+  isArchived?: boolean;
+  startTime?: string;
+  endTime?: string;
+  page: number;
+  pageSize: number;
+}
+
+// 审计日志分页结果
+export interface AuditLogPageResult {
+  items: AuditLog[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 // API 响应类型
 export interface ApiResponse<T> {
   code: number;
