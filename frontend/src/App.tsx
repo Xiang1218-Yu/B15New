@@ -5,6 +5,7 @@ import Header from './components/Layout/Header';
 import CardListPage from './pages/index';
 import StatisticsPage from './pages/StatisticsPage';
 import SettingsPage from './pages/SettingsPage';
+import AuditLogsPage from './pages/AuditLogsPage';
 import LoginPage from './pages/LoginPage';
 import { authService } from './services/auth';
 import { ToastProvider } from './components/ToastContainer';
@@ -96,6 +97,7 @@ function App() {
                 <Route path="/" element={<Navigate to="/cards" replace />} />
                 <Route path="/cards" element={<CardListPage />} />
                 <Route path="/statistics" element={<StatisticsPage />} />
+                <Route path="/audit-logs" element={<AuditLogsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Routes>

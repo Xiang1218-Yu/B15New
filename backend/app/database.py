@@ -49,7 +49,7 @@ def init_db():
     """
     初始化数据库，创建所有表
     """
-    from app.models import Task, Service, Rule, User
+    from app.models import Task, Service, Rule, User, AuditLog
     Base.metadata.create_all(bind=engine)
 
 
@@ -57,7 +57,7 @@ def init_test_data():
     """
     初始化测试数据
     """
-    from app.models import Task, Service, Rule, User
+    from app.models import Task, Service, Rule, User, AuditLog
     from app.auth import get_password_hash
     from datetime import datetime, timedelta
     
